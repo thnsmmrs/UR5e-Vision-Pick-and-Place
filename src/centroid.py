@@ -1,6 +1,7 @@
 
 import cv2
 
+#www.github.com/thnsmmrs/tactile-assisted-grasping
 
 def detect_object(frame, color):
     h, w = frame.shape[:2]

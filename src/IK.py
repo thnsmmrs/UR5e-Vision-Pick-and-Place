@@ -1,4 +1,4 @@
-def calculate_ik(rtde_c, rtde_r, target_pose):
+def IK(rtde_c, rtde_r, target_pose):
     current_joints = rtde_r.getActualQ()
 
     try:

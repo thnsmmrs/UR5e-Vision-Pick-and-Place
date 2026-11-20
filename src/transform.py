@@ -2,15 +2,14 @@
 #z to be output from depth camera
 #we could explore homography transformation, exploring fixed height linear transform
 
+import numpy as np
+
 def pixel_to_world(u, v):
-    cam_w = 1280 #px
-    cam_h = 720 #px from 1080p resolution
-    cam_height = 1.68 #meters
+    H = np.load("data/calibration/realsense_homography.npz")["H"]
+    u_cal = u * 3       # 1920 / 640
+    v_cal = v * 2.25    # 1080 / 480
+    point = H @ np.array([u_cal, v_cal, 1])
+    x, y = point[:2] / point[2]
 
-    
+    return x, y
 
-    x=1
-    y=1
-    z=1
-    theta=1
-    return (x,y,z, theta)
