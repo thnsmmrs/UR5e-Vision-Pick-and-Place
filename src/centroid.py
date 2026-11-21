@@ -1,5 +1,6 @@
 
 import cv2
+import numpy as np
 
 #www.github.com/thnsmmrs/tactile-assisted-grasping
 
@@ -7,8 +8,8 @@ def detect_object(frame, color):
     h, w = frame.shape[:2]
 
     #custom workspace cropping to avoid noise generation
-    x1, x2 = int(w * 0.29), int(w * 0.69)
-    y1, y2 = 0, int(h * 0.55)
+    x1, x2 = int(w * 0.34), int(w * 0.64)
+    y1, y2 = 0, int(h * 0.54)
 
     roi = frame[y1:y2, x1:x2]
 
@@ -55,5 +56,13 @@ def detect_object(frame, color):
 
     # Convert coordinates from cropped ROI to full image
     bounds = (x + x1, y + y1, w, h)
+    #find rotated bounding box around cube
+    rect = cv2.minAreaRect(contour)
+    box = cv2.boxPoints(rect)
 
-    return (u, v), bounds
+    #convert box coordinates from ROI to full image
+    box[:, 0] += x1
+    box[:, 1] += y1
+    box = np.intp(box)
+
+    return (u, v), bounds, box

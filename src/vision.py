@@ -12,8 +12,8 @@ def start_cam():
     pipeline = rs.pipeline()
     config = rs.config()
 
-    config.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
-    config.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
+    config.enable_stream(rs.stream.color, 1920, 1080, rs.format.bgr8, 8)
+    config.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 6)
 
     pipeline.start(config)
 
@@ -25,7 +25,7 @@ def start_cam():
 def calibrate_bg(pipeline, align, depth_scale):
     background_frames = []
 
-    for i in range(30):
+    for i in range(500):
         frames = align.process(pipeline.wait_for_frames())
         depth = frames.get_depth_frame()
 
@@ -58,7 +58,7 @@ def detect_frame(pipeline, align, depth_scale, background, color):
     if result is None:
         return None
 
-    (u, v), bounds = result
+    (u, v), bounds, box = result
     x, y, w, h = bounds
 
     #calculate height above background table
@@ -89,14 +89,22 @@ def detect_frame(pipeline, align, depth_scale, background, color):
     #draw centroid and bounding box on RGB frame
     display = color_image.copy()
     cv2.rectangle(display, (x, y), (x + w, y + h), (255, 255, 0), 2)
+    #draw rotated bounding box
+    cv2.drawContours(display, [box], 0, (0, 255, 0), 2)
     cv2.circle(display, (u, v), 5, (0, 255, 255), -1)
 
     #create depth visualization
+    #only display depth within 1.7m of camera
+    valid_depth = (depth_m > 1.4) & (depth_m < 1.8)
+
     height_8bit = (
         np.clip(np.nan_to_num(height_map, nan=0) / 0.060, 0, 1) * 255
     ).astype(np.uint8)
 
     depth_display = cv2.applyColorMap(height_8bit, cv2.COLORMAP_JET)
+
+    #make everything outside depth range black
+    depth_display[~valid_depth] = 0
 
     #save frames for optional display in main
     debug_frames = {
@@ -104,7 +112,7 @@ def detect_frame(pipeline, align, depth_scale, background, color):
         "depth": depth_display
     }
 
-    return (u, v), object_height, debug_frames
+    return (u, v), object_height, box, debug_frames
 
 def get_info(pipeline, align, depth_scale, background, color,
              samples=20, tolerance=10):
@@ -147,8 +155,9 @@ def get_info(pipeline, align, depth_scale, background, color,
     u, v = np.rint(avg_position).astype(int)
 
     #keep frames from last accepted measurement
-    frames = good[-1][2]
+    #use rotated box from last accepted measurement
+    box = good[-1][2]
+    frames = good[-1][3]
 
-    return (int(u), int(v)), float(avg_height), frames
-
+    return (int(u), int(v)), float(avg_height), box, frames
 
