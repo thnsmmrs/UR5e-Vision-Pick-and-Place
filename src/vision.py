@@ -25,7 +25,7 @@ def start_cam():
 def calibrate_bg(pipeline, align, depth_scale):
     background_frames = []
 
-    for i in range(500):
+    for i in range(15):
         frames = align.process(pipeline.wait_for_frames())
         depth = frames.get_depth_frame()
 
@@ -76,8 +76,8 @@ def detect_frame(pipeline, align, depth_scale, background, color):
     #ignore invalid readings and heights outside expected range
     heights = heights[
         np.isfinite(heights) &
-        (heights > 0.005) &
-        (heights < 0.070)
+        (heights > 0.015) &
+        (heights < 0.025)
     ]
 
     if len(heights) == 0:
@@ -95,10 +95,10 @@ def detect_frame(pipeline, align, depth_scale, background, color):
 
     #create depth visualization
     #only display depth within 1.7m of camera
-    valid_depth = (depth_m > 1.4) & (depth_m < 1.8)
+    valid_depth = (depth_m > 1.58) & (depth_m < 1.7)
 
     height_8bit = (
-        np.clip(np.nan_to_num(height_map, nan=0) / 0.060, 0, 1) * 255
+        np.clip(np.nan_to_num(height_map, nan=0) / 0.025, 0, 1) * 255
     ).astype(np.uint8)
 
     depth_display = cv2.applyColorMap(height_8bit, cv2.COLORMAP_JET)
@@ -161,3 +161,12 @@ def get_info(pipeline, align, depth_scale, background, color,
 
     return (int(u), int(v)), float(avg_height), box, frames
 
+def start_preview_cam():
+    #lower resolution for smoother live video
+    pipeline = rs.pipeline()
+    config = rs.config()
+
+    config.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
+
+    pipeline.start(config)
+    return pipeline
