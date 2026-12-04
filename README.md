@@ -13,10 +13,6 @@ The system uses HSV color segmentation to identify user-selected objects, estima
 
 [![Demo 2 — Cluttered Workspace](https://img.youtube.com/vi/r637XWDJ-HQ/hqdefault.jpg)](https://www.youtube.com/watch?v=r637XWDJ-HQ)
 
-## Technologies
-
-Python · OpenCV · Intel RealSense SDK · Universal Robots RTDE · NumPy · SciPy
-
 ## Authors
 
 Ethan Summers and Abhi Patil  
