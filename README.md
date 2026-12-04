@@ -8,11 +8,10 @@ The system uses HSV color segmentation to identify user-selected objects, estima
 
 ### Demo 1 — Color Selection and Object Orientation
 
-[![Demo 1 — Vision-Guided Grasping](https://img.youtube.com/vi/VIDEO_ID_1/hqdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID_1)
-
+[![Demo 1 — Vision-Guided Grasping](https://img.youtube.com/vi/SobY0ntP4YU/hqdefault.jpg)](https://www.youtube.com/watch?v=SobY0ntP4YU)
 ### Demo 2 — Cluttered Workspace
 
-[![Demo 2 — Cluttered Workspace](https://img.youtube.com/vi/VIDEO_ID_2/hqdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID_2)
+[![Demo 2 — Cluttered Workspace](https://img.youtube.com/vi/r637XWDJ-HQ/hqdefault.jpg)](https://www.youtube.com/watch?v=r637XWDJ-HQ)
 
 ## Technologies
 
