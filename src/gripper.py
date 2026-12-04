@@ -1,6 +1,7 @@
 import socket
 import time
 
+#from www.github.com/thnsmmrs/tactile-assisted-grasping
 
 def _command(gripper, command):
     #send a command and check the gripper's response

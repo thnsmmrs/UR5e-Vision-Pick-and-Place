@@ -6,7 +6,6 @@ from datetime import datetime
 
 
 def show_live_cameras(pipeline, future, gopro_device="/dev/video0"):
-    #create output folder and filenames
     output_dir = Path.home() / "Downloads"
     output_dir.mkdir(exist_ok=True)
 
@@ -24,7 +23,6 @@ def show_live_cameras(pipeline, future, gopro_device="/dev/video0"):
     if not gopro.isOpened():
         raise RuntimeError("GoPro failed to open")
 
-    #record both streams at 30 fps
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     size = (960, 540)
 
@@ -37,9 +35,7 @@ def show_live_cameras(pipeline, future, gopro_device="/dev/video0"):
     try:
         realsense_frame = None
 
-        #record until robot finishes descending
         while not future.done():
-            #read RealSense without blocking
             frames = pipeline.poll_for_frames()
 
             if frames:
@@ -53,7 +49,6 @@ def show_live_cameras(pipeline, future, gopro_device="/dev/video0"):
                 print("GoPro frame unavailable")
                 break
 
-            #resize for display and recording
             if realsense_frame is not None:
                 rs_display = cv2.resize(realsense_frame, size)
                 cv2.imshow("RealSense", rs_display)
@@ -67,7 +62,6 @@ def show_live_cameras(pipeline, future, gopro_device="/dev/video0"):
                 break
 
     finally:
-        #save recordings and close cameras
         realsense_writer.release()
         gopro_writer.release()
         gopro.release()

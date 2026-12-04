@@ -9,8 +9,6 @@ import pyrealsense2 as rs
 from pathlib import Path
 
 
-# -------- CALIBRATION SETTINGS --------
-
 #ChArUco board dimensions (meters)
 SQUARES_X = 8
 SQUARES_Y = 6
@@ -65,7 +63,6 @@ def detect_corners(image, board):
 
 
 def get_image(board):
-    #start RealSense RGB camera
     pipeline = rs.pipeline()
     config = rs.config()
 
@@ -92,7 +89,6 @@ def get_image(board):
 
             display = image.copy()
 
-            #draw detected corner IDs
             for corner_id, (u, v) in detected.items():
                 point = (int(u), int(v))
 
@@ -135,20 +131,19 @@ def get_image(board):
 
 
 def calibrate(detected, board):
-    #get known corner locations on the ChArUco board
     board_corners = board.getChessboardCorners()
 
     id1, id2 = list(MEASURED_POINTS.keys())
 
-    #get board coordinates for the two measured corners
+
     p1 = board_corners[id1][:2]
     p2 = board_corners[id2][:2]
 
-    #get measured robot coordinates
+
     r1 = np.array(MEASURED_POINTS[id1])
     r2 = np.array(MEASURED_POINTS[id2])
 
-    #compare measured distance to actual board dimensions
+
     board_distance = np.linalg.norm(p2 - p1)
     measured_distance = np.linalg.norm(r2 - r1)
 
@@ -159,7 +154,7 @@ def calibrate(detected, board):
         print("Measured coordinates differ from board geometry by more than 5 mm.")
         return None
 
-    #calculate board rotation relative to robot axes
+
     board_angle = np.arctan2(p2[1] - p1[1], p2[0] - p1[0])
     robot_angle = np.arctan2(r2[1] - r1[1], r2[0] - r1[0])
 
@@ -170,19 +165,13 @@ def calibrate(detected, board):
         [np.sin(angle),  np.cos(angle)]
     ])
 
-    #calculate robot XY positions for all detected corners
     image_pts = []
     robot_pts = []
 
     for corner_id, (u, v) in detected.items():
         board_point = board_corners[corner_id][:2]
-
-        #offset from first measured corner
         offset = board_point - p1
-
-        #rotate into robot frame and add measured position
         robot_xy = R @ offset + r1
-
         image_pts.append([u, v])
         robot_pts.append(robot_xy)
 
@@ -192,8 +181,6 @@ def calibrate(detected, board):
 
     image_pts = np.array(image_pts, dtype=np.float32)
     robot_pts = np.array(robot_pts, dtype=np.float32)
-
-    #calculate pixel-to-robot homography
     H, _ = cv2.findHomography(image_pts, robot_pts)
 
     if H is None:
@@ -215,7 +202,6 @@ def main():
     print(f"\nDetected {len(detected)} ChArUco corners")
     print(f"Corner IDs: {sorted(detected)}")
 
-    #make sure both measured corners were detected
     for corner_id in MEASURED_POINTS:
         if corner_id not in detected:
             print(f"Corner {corner_id} was not detected. Try another image.")
@@ -232,7 +218,6 @@ def main():
     print("\nPixel-to-robot homography:")
     print(H)
 
-    #check how closely the matrix fits the ChArUco corners
     predicted = cv2.perspectiveTransform(
         image_pts.reshape(-1, 1, 2), H
     ).reshape(-1, 2)
@@ -242,7 +227,6 @@ def main():
     print(f"\nMean fitting error: {np.mean(errors):.2f} mm")
     print(f"Maximum fitting error: {np.max(errors):.2f} mm")
 
-    #save matrix and calibration settings
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     np.savez(

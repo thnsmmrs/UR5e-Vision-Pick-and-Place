@@ -32,38 +32,29 @@ result = vision.get_info(pipeline, align, depth_scale, background, color)
 display = frames["color"].copy()
 height, width = display.shape[:2]
 
-#display resized image
-if result is None:
-    print("Object detection failed")
-else:
-    (u, v), h, box, frames = result
-    print(f"Centroid: ({u}, {v})")
-    print(f"Height: {h * 1000:.1f} mm")
-    x1, x2 = int(width * 0.33), int(width * 0.64)
-    y1, y2 = 0, int(height * 0.55)
-    cv2.rectangle(frames["color"], (x1, y1), (x2, y2), (0, 0, 255), 2)
-    #display RGB and depth images
-    cv2.imshow("Color", cv2.resize(frames["color"], (960, 540)))
-    cv2.imshow("Depth", cv2.resize(frames["depth"], (960, 540)))
+(u, v), h, box, frames = result
+print(f"Centroid: ({u}, {v})")
+print(f"Height: {h * 1000:.1f} mm")
+x1, x2 = int(width * 0.33), int(width * 0.64)
+y1, y2 = 0, int(height * 0.55)
+cv2.rectangle(frames["color"], (x1, y1), (x2, y2), (0, 0, 255), 2)
 
-    cv2.waitKey(0)
+cv2.imshow("Color", cv2.resize(frames["color"], (960, 540)))
+cv2.imshow("Depth", cv2.resize(frames["depth"], (960, 540)))
+
+cv2.waitKey(0)
 cv2.destroyAllWindows()
 x,y = transform.pixel_to_world(u,v)
 angle = transform.box_to_angle(box)
-#choose equivalent rotation closest to zero
 angle = (angle + np.pi / 4) % (np.pi / 2) - np.pi / 4
 
-#close high-resolution camera after object detection
 pipeline.stop()
 cv2.destroyAllWindows()
-
-#open lower-resolution camera for live preview
 preview_pipeline = vision.start_preview_cam()
 
 
-#execute robot movements while cameras display
+
 def move_to_object():
-    #go to observation position
     waypoints.go_to_obs(rtde_c)
 
     #create target pose using downward gripper orientation
@@ -101,21 +92,19 @@ try:
     with ThreadPoolExecutor(max_workers=1) as executor:
         future = executor.submit(move_to_object)
 
-        #display both cameras for the entire movement
+        #display both cameras live for the entire movement
         overlays.show_live_cameras(
             preview_pipeline,
             future,
             "/dev/video0"
         )
 
-        #propagate any motion errors before gripping
         future.result()
 
 finally:
     preview_pipeline.stop()
     cv2.destroyAllWindows()
 
-#grasp after reaching the target
 gripper.gripper_close(hand)
 time.sleep(2)
 gripper.gripper_open(hand)
