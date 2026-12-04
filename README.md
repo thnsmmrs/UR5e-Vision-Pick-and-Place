@@ -6,17 +6,13 @@ The system uses HSV color segmentation to identify user-selected objects, estima
 
 ## Demonstrations
 
-**Demo 1 — Color Selection and Object Orientation**
+### Demo 1 — Color Selection and Object Orientation
 
-The robot identifies and grasps a user-selected cube among multiple colored objects, accounting for object position and rotation.
+[![Demo 1 — Vision-Guided Grasping](https://img.youtube.com/vi/VIDEO_ID_1/hqdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID_1)
 
-[Watch Demo 1](media/Demo1_final.mp4)
+### Demo 2 — Cluttered Workspace
 
-**Demo 2 — Cluttered Workspace**
-
-The robot identifies and grasps a selected object in a workspace containing additional objects and visual clutter.
-
-[Watch Demo 2](media/Demo2.mp4)
+[![Demo 2 — Cluttered Workspace](https://img.youtube.com/vi/VIDEO_ID_2/hqdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID_2)
 
 ## Technologies
 
